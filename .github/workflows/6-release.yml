@@ -1,6 +1,9 @@
 name: release
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "offline/trigger.txt"
 permissions:
   contents: write
 jobs:
