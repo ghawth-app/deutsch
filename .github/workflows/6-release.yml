@@ -1,10 +1,6 @@
 name: release
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "offline/**"
-      - "apk/**"
 permissions:
   contents: write
 jobs:
@@ -14,16 +10,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Join parts
         run: |
-          cat offline/*part-* > deutsch-offline.html
-          cat apk/*part-* > deutsch-1.0.apk
-          ls -l deutsch-offline.html deutsch-1.0.apk
+          cat offline/15-html-part-00 offline/16-html-part-01 offline/17-html-part-02 offline/18-html-part-03 offline/19-html-part-04 offline/20-html-part-05 > deutsch-offline.html
+          cat apk/21-apk-part-00 apk/22-apk-part-01 apk/23-apk-part-02 apk/24-apk-part-03 > deutsch-1.1.apk
+          ls -l deutsch-offline.html deutsch-1.1.apk
       - name: Check completeness
         run: |
-          test "$(stat -c%s deutsch-offline.html)" -gt 52000000
-          test "$(stat -c%s deutsch-1.0.apk)" -gt 29000000
+          test "$(stat -c%s deutsch-offline.html)" -gt 90000000
+          test "$(stat -c%s deutsch-1.1.apk)" -gt 50000000
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v1.0 --yes --cleanup-tag || true
-          gh release create v1.0 deutsch-offline.html deutsch-1.0.apk --title "Deutsch 1.0 - offline" --notes "Single HTML file and Android APK, full audio quality."
+          gh release delete v1.1 --yes --cleanup-tag || true
+          gh release create v1.1 deutsch-offline.html deutsch-1.1.apk --title "Deutsch 1.1 - offline" --notes "Single HTML file and Android APK, full audio quality, 5003 sentences."
