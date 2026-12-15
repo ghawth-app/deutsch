@@ -1,0 +1,23 @@
+name: release30
+on:
+  push:
+    paths:
+      - '.github/workflows/7-rel30.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk3/7-part-0 apk3/8-part-1 apk3/9-part-2 apk3/10-part-3 apk3/11-part-4 apk3/12-part-5 > deutsch-3.0.apk
+          ls -l deutsch-3.0.apk
+          echo "ea2b54893f6e6dd1e5c79833576cf57f  deutsch-3.0.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v3.0 --yes --cleanup-tag || true
+          gh release create v3.0 deutsch-3.0.apk --title "Deutsch 3.0 - A1 bis C2" --notes "Sechs Niveaus A1-C2. Alle Saetze, Woerter und Buchstabier-Zeichen mit der Stimme Yunus in 48k. Neue gepraegte Goldsiegel-Urkunde. Package com.mekky.deutsch, versionCode 6, versionName 3.0."
