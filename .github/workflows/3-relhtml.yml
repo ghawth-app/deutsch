@@ -1,0 +1,21 @@
+name: releasehtml
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join html parts
+        run: |
+          cat offline/1-hpart-00 offline/2-hpart-01 offline/3-hpart-02 offline/4-hpart-03 offline/5-hpart-04 offline/1-hpart-05 > deutsch-offline.html
+          ls -l deutsch-offline.html
+          echo "a8733c4eaa69e760a0f3a3992597904b  deutsch-offline.html" | md5sum -c -
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v2.3 deutsch-offline.html --clobber
+          gh release view v2.3 --json assets -q '.assets[].name'
