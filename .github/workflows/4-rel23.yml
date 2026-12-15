@@ -1,0 +1,21 @@
+name: release23
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk/1-part-00 apk/2-part-01 apk/3-part-02 > deutsch-2.3.apk
+          ls -l deutsch-2.3.apk
+          echo "031b110960b91bac8840106b24d58461  deutsch-2.3.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v2.3 --yes --cleanup-tag || true
+          gh release create v2.3 deutsch-2.3.apk --title "Deutsch 2.3" --notes "Full offline app: 5003 reviewed sentences (A1-B2), words, grammar, dialogues and the new certificate. Package com.mekky.deutsch, versionCode 5, versionName 2.3."
