@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "offline/trigger.txt"
+      - "offline/*trigger*"
 permissions:
   contents: write
 jobs:
