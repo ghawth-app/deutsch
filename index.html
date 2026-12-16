@@ -555,6 +555,25 @@ html[data-theme="dark"] .res-title{color:var(--text)}
     text-shadow:none!important}
   .wrap{padding:0!important;max-width:none!important}
 }
+
+/* ---------- قولها بالعربي ---------- */
+.say-hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.say-hero h2{margin:0 0 6px;font-size:19px;color:var(--text)}
+.say-hero p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.85}
+.say-mic{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:700;padding:14px;border-radius:14px}
+.say-mic.on{background:var(--red);color:#fff;border-color:transparent}
+.say-status{display:block;margin-top:10px;font-size:12.5px;color:var(--muted);min-height:18px;line-height:1.7}
+.say-status.err{color:var(--red)}
+.say-type{margin-top:14px;display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.say-type textarea{flex:1 1 200px;min-height:56px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;resize:vertical;direction:rtl}
+.say-card{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px}
+.say-card .say-txt{flex:1;min-width:0}
+.say-card .say-ar{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px;line-height:1.6}
+.say-card .say-de{direction:ltr;text-align:left;font-size:15.5px;color:var(--accent);font-weight:700;line-height:1.5}
+.say-card .say-tag{font-size:10.5px;color:var(--muted);margin-top:5px;direction:ltr;text-align:left;letter-spacing:.03em}
+.say-card .speak{flex:0 0 auto}
+.say-empty{color:var(--muted);font-size:13px;text-align:center;padding:16px;line-height:1.8}
+.say-hist-t{font-size:12px;color:var(--muted);margin:16px 4px 8px;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -11080,6 +11099,158 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,2040],"Guten Tag":[0,45
   }
 
   /* ---------- views ---------- */
+
+  /* ---------- قولها بالعربي (ميكروفون + ترجمة + نطق ألماني) ---------- */
+  var SAY_LS = "de_say_hist";
+  function sayHistory() {
+    try { return JSON.parse(localStorage.getItem(SAY_LS) || "[]"); } catch (e) { return []; }
+  }
+  function sayRemember(ar, de) {
+    var h = sayHistory();
+    h = h.filter(function (x) { return !(x.ar === ar && x.de === de); });
+    h.unshift({ ar: ar, de: de, t: Date.now() });
+    if (h.length > 50) h = h.slice(0, 50);
+    try { localStorage.setItem(SAY_LS, JSON.stringify(h)); } catch (e) {}
+  }
+  function sayStatus(msg, isErr) {
+    var el = document.getElementById("say-status");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "say-status" + (isErr ? " err" : "");
+  }
+  function sayRow(ar, de, tag) {
+    var known = !!(window.AUDMAP && window.AUDMAP[de]);
+    var t = tag || (known ? "الصوت المسجّل في التطبيق" : "صوت ألماني أونلاين");
+    return '<div class="say-card">' +
+      '<div class="say-txt"><div class="say-ar" dir="rtl">' + esc(ar) + '</div>' +
+      '<div class="say-de" dir="ltr">' + esc(de) + '</div>' +
+      '<div class="say-tag" dir="ltr">' + esc(t) + '</div></div>' +
+      '<button class="speak" data-act="say-play" data-text="' + esc(de) + '" aria-label="اسمع الألماني">' + ico("speaker") + '</button>' +
+      '</div>';
+  }
+  function sayRenderList() {
+    var out = document.getElementById("say-out");
+    if (!out) return;
+    var h = sayHistory();
+    if (!h.length) {
+      out.innerHTML = '<div class="say-empty">لسه مفيش حاجة. اتكلم في الميكروفون أو اكتب جملة بالعربي، وكل حاجة هتقولها هتتسجل هنا بالألماني.</div>';
+      return;
+    }
+    out.innerHTML = '<div class="say-hist-t">كل اللي قلته (' + h.length + ')</div>' +
+      h.map(function (x) { return sayRow(x.ar, x.de, ""); }).join("") +
+      '<button class="btn ghost" data-act="say-clear" style="width:100%;margin-top:6px">امسح القائمة</button>';
+  }
+  function sayShow(ar, de, tag) {
+    sayRemember(ar, de);
+    sayRenderList();
+  }
+  function sayTranslate(ar) {
+    ar = (ar || "").trim();
+    if (!ar) { sayStatus("اكتب جملة أو اتكلم في الميكروفون الأول", true); return; }
+    if (!navigator.onLine) { sayStatus("مفيش إنترنت — الترجمة محتاجة نت. اكتب الجملة وجرّب تاني لما النت يرجع.", true); return; }
+    sayStatus("بيترجم…");
+    var q = encodeURIComponent(ar);
+    function ok(de) {
+      de = String(de || "").trim();
+      if (!de) throw new Error("empty");
+      sayStatus("");
+      sayShow(ar, de, "");
+    }
+    fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=de&dt=t&q=" + q)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var de = j && j[0] && j[0][0] && j[0][0][0];
+        if (!de) throw new Error("empty");
+        ok(de);
+      })
+      .catch(function () {
+        return fetch("https://api.mymemory.translated.net/get?q=" + q + "&langpair=ar|de")
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var de = j && j.responseData && j.responseData.translatedText;
+            if (!de || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(de)) throw new Error("bad");
+            ok(de);
+          })
+          .catch(function () {
+            sayStatus("الترجمة مش راضية تشتغل دلوقتي (السيرفر مش متاح أو النت وقع). جرّب تاني بعد شوية.", true);
+          });
+      });
+  }
+  function sayPlay(text, btn) {
+    var am = window.AUDMAP && window.AUDMAP[text];
+    if (am) {
+      var el = new Audio((SEC_AUDIO["any"] || "audio/15-any-") + (am[0] + 1) + ".mp3");
+      el.playbackRate = Number(store.rate) || 1;
+      el.currentTime = am[1] / 1000;
+      var stopAt = (am[1] + am[2]) / 1000;
+      if (btn) btn.classList.add("on");
+      el.onended = function () { if (btn) btn.classList.remove("on"); };
+      var iv = setInterval(function () { if (el.paused || el.currentTime >= stopAt) { el.pause(); clearInterval(iv); if (btn) btn.classList.remove("on"); } }, 60);
+      window.__sayAudio = el;
+      el.play().catch(function () { clearInterval(iv); if (btn) btn.classList.remove("on"); speak(text, btn); });
+      return;
+    }
+    if (!navigator.onLine) { speak(text, btn); return; }
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=" + encodeURIComponent(text.slice(0, 190));
+    var a = new Audio(url);
+    a.playbackRate = Number(store.rate) || 1;
+    if (btn) btn.classList.add("on");
+    a.onended = function () { if (btn) btn.classList.remove("on"); };
+    window.__sayAudio = a;
+    a.play().catch(function () { if (btn) btn.classList.remove("on"); speak(text, btn); });
+  }
+  var SAY_REC = null;
+  function sayMic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var btn = document.getElementById("say-mic");
+    if (!SR) { sayStatus("الميكروفون مش مدعوم في المتصفح ده — اكتب الجملة بالعربي في الخانة اللي تحت وكل حاجة هتشتغل.", true); return; }
+    if (SAY_REC) { try { SAY_REC.stop(); } catch (e) {} SAY_REC = null; if (btn) btn.classList.remove("on"); sayStatus(""); return; }
+    if (!navigator.onLine) { sayStatus("التعرّف على الكلام محتاج إنترنت — اكتب بالعربي في الخانة.", true); return; }
+    try {
+      SAY_REC = new SR();
+      SAY_REC.lang = "ar-EG";
+      SAY_REC.interimResults = true;
+      SAY_REC.maxAlternatives = 1;
+      SAY_REC.continuous = false;
+      var finalText = "";
+      SAY_REC.onstart = function () { if (btn) btn.classList.add("on"); sayStatus("بيسمع… اتكلم دلوقتي"); };
+      SAY_REC.onresult = function (ev) {
+        var t = "";
+        for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        finalText = t;
+        var inp = document.getElementById("say-input");
+        if (inp) inp.value = t;
+        sayStatus("سمعت: " + t);
+        if (ev.results[ev.results.length - 1].isFinal) { sayTranslate(t); }
+      };
+      SAY_REC.onerror = function (ev) {
+        if (btn) btn.classList.remove("on");
+        var m = ev && ev.error;
+        sayStatus(m === "not-allowed" ? "الميكروفون محتاج إذن من المتصفح — اسمح بالوصول وجرّب تاني، أو اكتب الجملة." :
+          m === "no-speech" ? "مسمعتش حاجة — جرّب تاني أو اكتب الجملة." :
+          "التعرّف على الكلام وقف (" + (m || "خطأ") + "). اكتب الجملة بالعربي وكمّل عادي.", true);
+        SAY_REC = null;
+      };
+      SAY_REC.onend = function () { if (btn) btn.classList.remove("on"); SAY_REC = null; if (!finalText) sayStatus(""); };
+      SAY_REC.start();
+    } catch (e) {
+      sayStatus("مش قادر أشغّل الميكروفون — اكتب الجملة بالعربي.", true);
+    }
+  }
+  function viewSay() {
+    var h = "";
+    h += '<section class="say-hero">';
+    h += "<h2>قولها بالعربي</h2>";
+    h += "<p>اتكلم بالمصري في الميكروفون، والموقع يكتب اللي قلته بالعربي، ويجيب الألماني اللي بيقابله، وورا كل جملة زرار يسمّعك النطق الألماني.</p>";
+    h += '<button class="btn say-mic" id="say-mic" data-act="say-mic">' + ico("mic") + " <span>اتكلم دلوقتي</span></button>";
+    h += '<span class="say-status" id="say-status"></span>';
+    h += '<div class="say-type"><textarea id="say-input" placeholder="أو اكتب الجملة بالعربي هنا… مثال: هو يتكلم ألماني" rows="2"></textarea>';
+    h += '<button class="btn ghost" data-act="say-go">ترجم</button></div>';
+    h += "</section>";
+    h += '<div id="say-out"></div>';
+    return h;
+  }
+
   function viewHome() {
     var lessons = allLessons();
     var total = lessons.length;
@@ -11127,6 +11298,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,2040],"Guten Tag":[0,45
     h += tile("#/rp", "masks", "شخصيات بتكلّمك", "حوارات تفاعلية: تختار ردك والشخصية ترد عليك بالصوت");
     h += tile("#/pron", "mic", "تدريب النطق", "اتكلم في المايك والموقع يقولك نطقك صح ولا محتاج تعيد");
     h += tile("#/words", "dict", "القاموس", "كل الكلمات في مكان واحد بدوران فوري");
+    h += tile("#/say", "mic", "قولها بالعربي", "اتكلم بالمصري — الموقع يكتبها ويجيب الألماني وينطقه");
     h += tile("#/sent", "chat", "أهم ٥٠٠٠ جملة", "أهم الجمل اليومية من A1 لـ C2 — ترجمة ونطق وصوت");
     h += tile("#/top-words", "words", "أهم الكلمات", "أهم كلمات كل مستوى — بالأداة والجمع والنطق والصوت");
     h += tile("#/grammar", "grammar", "القواعد", "شرح عربي لكل قاعدة: الأدوات، الحالات، تصريف الأفعال، حروف الجر + تمارين");
@@ -12407,6 +12579,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,2040],"Guten Tag":[0,45
     else if (seg === "free") { html = viewFree(); back = "#/"; }
     else if (seg === "pron-guide") { html = viewPronGuide(); back = "#/"; }
     else if (seg === "spelling") { html = viewSpelling(); back = "#/"; }
+    else if (seg === "say") { html = viewSay(); back = "#/"; setTimeout(sayRenderList, 0); }
     else html = notFound();
     app.innerHTML = html;
     renderTopbar(back, title);
@@ -12452,6 +12625,19 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,2040],"Guten Tag":[0,45
       return;
     }
     if (act === "slice") { secPlay(el); return; }
+    if (act === "say-mic") { sayMic(); return; }
+    if (act === "say-go") {
+      var si = document.getElementById("say-input");
+      sayTranslate(si ? si.value : "");
+      return;
+    }
+    if (act === "say-play") { sayPlay(el.getAttribute("data-text"), el); return; }
+    if (act === "say-clear") {
+      try { localStorage.removeItem(SAY_LS); } catch (e) {}
+      sayRenderList();
+      sayStatus("");
+      return;
+    }
     if (act === "qpick") { gramPick(el); return; }
     if (act === "cert-theme") {
       try { localStorage.setItem("de_cert_theme", el.getAttribute("data-v")); } catch (e) {}
