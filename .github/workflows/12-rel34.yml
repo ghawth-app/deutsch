@@ -1,0 +1,23 @@
+name: release34
+on:
+  push:
+    paths:
+      - '.github/workflows/12-rel34.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk7/p34-0 apk7/p34-1 apk7/p34-2 apk7/p34-3 > deutsch-3.4.apk
+          ls -l deutsch-3.4.apk
+          echo "05c9fc11ee7282067be5657b5fa5605b  deutsch-3.4.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v3.4 --yes --cleanup-tag || true
+          gh release create v3.4 deutsch-3.4.apk --title "Deutsch 3.4 - A1 bis C2" --notes "Neu: Abschnitt 'Sag es auf Arabisch' - arabisch sprechen oder tippen, deutsche Uebersetzung mit Hoer-Knopf, Liste bleibt gespeichert. Deutsche Stimme de-DE-ChristophNeural, Tempo 0.5x-1.25x. Package com.mekky.deutsch, versionCode 10, versionName 3.4."
