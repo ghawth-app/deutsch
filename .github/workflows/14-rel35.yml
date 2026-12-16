@@ -1,0 +1,23 @@
+name: release35
+on:
+  push:
+    paths:
+      - '.github/workflows/14-rel35.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk8/p35-0 apk8/p35-1 apk8/p35-2 apk8/p35-3 > deutsch-3.5.apk
+          ls -l deutsch-3.5.apk
+          echo "49cdb993c2e4700540a53d89c167bc7e  deutsch-3.5.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v3.5 --yes --cleanup-tag || true
+          gh release create v3.5 deutsch-3.5.apk --title "Deutsch 3.5 - A1 bis C2" --notes "Behebt die Zuordnung der Audio-Abschnitte bei A2/C1/C2 (zweiter Teil jeder Sektion spielte den falschen Satz). Package com.mekky.deutsch, versionCode 11, versionName 3.5."
