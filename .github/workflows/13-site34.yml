@@ -1,0 +1,32 @@
+name: site34
+on:
+  push:
+    paths:
+      - '.github/workflows/13-site34.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v3.4 --pattern 'deutsch-3.4.apk' --output /tmp/app.apk --repo ${{ github.repository }} --clobber
+          ls -l /tmp/app.apk
+      - name: Extract index.html only
+        run: |
+          mkdir -p /tmp/x
+          cd /tmp/x
+          unzip -q /tmp/app.apk 'assets/index.html'
+          cp /tmp/x/assets/index.html "$GITHUB_WORKSPACE/index.html"
+          ls -l "$GITHUB_WORKSPACE/index.html"
+      - name: Commit and push
+        run: |
+          git config user.name "site-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "Site 3.4: Abschnitt Sag es auf Arabisch (Mikrofon, Uebersetzung, Hoer-Knopf)" || echo "nothing to commit"
+          git push
