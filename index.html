@@ -469,6 +469,12 @@ html[data-theme="dark"] .res-title{color:var(--text)}
   background-size:90px 90px}
 .c-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;
   justify-content:flex-start;padding:3.9em 5.2em 2.6em}
+.c-in:before{content:'';position:absolute;inset:1.05em;border:1.5px solid rgba(201,164,76,.85);
+  border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px rgba(201,164,76,.18) inset}
+.c-in:after{content:'';position:absolute;inset:1.55em;border:1px solid rgba(201,164,76,.42);
+  pointer-events:none}
+.cert.light .c-in:before{border-color:rgba(169,130,43,.9);box-shadow:0 0 0 1px rgba(169,130,43,.2) inset}
+.cert.light .c-in:after{border-color:rgba(169,130,43,.45)}
 .c-brand{font-family:'CertCinzel',Georgia,serif;font-weight:600;font-size:1.42em;letter-spacing:.62em;
   text-indent:.62em;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -491,8 +497,8 @@ html[data-theme="dark"] .res-title{color:var(--text)}
 .c-level{margin:.55em 0 .1em;font-family:'CertCinzel',Georgia,serif;font-weight:600;font-size:1.52em;
   letter-spacing:.34em;text-indent:.34em;color:var(--gold-hi)}
 .c-close{margin-top:1.15em;font-size:1.02em;color:#E8DCC4}
-.c-fine{margin-top:.85em;font-family:'CertSans',Arial,sans-serif;font-weight:400;font-size:.55em;
-  line-height:1.95;letter-spacing:.11em;color:#9C9280;max-width:40em;text-transform:uppercase}
+.c-fine{margin-top:.85em;font-family:'CertSans',Arial,sans-serif;font-weight:700;font-size:.64em;
+  line-height:1.6;letter-spacing:.055em;color:#BCB09A;max-width:100%;text-transform:uppercase}
 .c-foot{margin-top:auto;width:100%;display:flex;align-items:flex-end;justify-content:space-between;
   gap:2em;padding-top:1.35em;border-top:1px solid rgba(201,164,76,.14)}
 .c-sig{flex:1;text-align:left}
@@ -544,6 +550,9 @@ html[data-theme="dark"] .res-title{color:var(--text)}
     aspect-ratio:auto!important;margin:0!important;font-size:4.7mm!important}
   .cert.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cert.light{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* print: gradient-clipped title paints its box on some print engines; use solid gold on paper */
+  .c-title,.c-brand{background:none!important;color:#B98F2E!important;-webkit-text-fill-color:#B98F2E!important;
+    text-shadow:none!important}
   .wrap{padding:0!important;max-width:none!important}
 }
 </style>
@@ -11077,7 +11086,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,1872],"Guten Tag":[0,43
     var pct = total ? Math.round((done / total) * 100) : 0;
     var h = "";
     h += '<section class="hero">';
-    h += "<h1>اتعلّم <span class=\"gold\">الألمانية</span> من الصفر لحد B2</h1>";
+    h += "<h1>اتعلّم <span class=\"gold\">الألمانية</span> من الصفر لحد C2</h1>";
     h += "<p>دروس مرتّبة على ترتيب Goethe · كل كلمة وجملة بترجمتها ونطقها بالعربي وصوت يسمّعها · حوارات وشخصيات بتكلّمك</p>";
     h += '<div class="hero-stats">' +
       "<div><b>" + ar(total) + "</b>درس</div>" +
@@ -11096,7 +11105,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,1872],"Guten Tag":[0,43
         esc(lastL.lv.name) + " · " + esc(lastL.u.title) + '</small></span><span class="arrow">‹</span></button>';
     }
 
-    h += '<div class="sec-title"><span class="dot"></span>المستويات <small>من A1 لـ B2</small></div>';
+    h += '<div class="sec-title"><span class="dot"></span>المستويات <small>من A1 لـ C2</small></div>';
     h += '<div class="grid2">';
     (DATA.levels || []).forEach(function (lv) {
       var st = levelStats(lv);
@@ -11117,7 +11126,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,1872],"Guten Tag":[0,43
     h += tile("#/rp", "masks", "شخصيات بتكلّمك", "حوارات تفاعلية: تختار ردك والشخصية ترد عليك بالصوت");
     h += tile("#/pron", "mic", "تدريب النطق", "اتكلم في المايك والموقع يقولك نطقك صح ولا محتاج تعيد");
     h += tile("#/words", "dict", "القاموس", "كل الكلمات في مكان واحد بدوران فوري");
-    h += tile("#/sent", "chat", "أهم ٥٠٠٠ جملة", "أهم الجمل اليومية من A1 لـ B2 — ترجمة ونطق وصوت");
+    h += tile("#/sent", "chat", "أهم ٥٠٠٠ جملة", "أهم الجمل اليومية من A1 لـ C2 — ترجمة ونطق وصوت");
     h += tile("#/top-words", "words", "أهم الكلمات", "أهم كلمات كل مستوى — بالأداة والجمع والنطق والصوت");
     h += tile("#/grammar", "grammar", "القواعد", "شرح عربي لكل قاعدة: الأدوات، الحالات، تصريف الأفعال، حروف الجر + تمارين");
     h += tile("#/certificate", "play", "شهادتي", "شهادة لكل مستوى تخلصه — أسود وذهبي + نسخة للطباعة");
@@ -11978,7 +11987,7 @@ window.AUDMAP={"Hallo":[0,0,1872],"Guten Morgen":[0,2172,1872],"Guten Tag":[0,43
     var isSent = kind === "sent";
     var h = '<div class="lesson-head"><div class="crumb">قسم خاص</div><h2>' + esc(secTitle(kind)) + "</h2></div>";
     h += '<p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">' +
-      (isSent ? "أهم الجمل الألمانية اللي بتتقال فعلاً في الحياة اليومية، متدرجة من A1 لـ B2. كل جملة بترجمتها ونطقها بالعربي وزرار صوت."
+      (isSent ? "أهم الجمل الألمانية اللي بتتقال فعلاً في الحياة اليومية، متدرجة من A1 لـ C2. كل جملة بترجمتها ونطقها بالعربي وزرار صوت."
               : "أهم الكلمات في كل مستوى، بالأداة (der/die/das) والجمع لو اسم، والمعنى بالعربي، والنطق بحروف عربية، وزرار صوت.") + "</p>";
     h += '<div class="grid2">';
     SEC_LEVELS.forEach(function (lv) {
