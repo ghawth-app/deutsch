@@ -1,0 +1,23 @@
+name: release32
+on:
+  push:
+    paths:
+      - '.github/workflows/9-rel32.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk5/p32-0 apk5/p32-1 apk5/p32-2 apk5/p32-3 apk5/p32-4 apk5/p32-5 > deutsch-3.2.apk
+          ls -l deutsch-3.2.apk
+          echo "8bb2b41b4ad95c1fb821ca24a615eac9  deutsch-3.2.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v3.2 --yes --cleanup-tag || true
+          gh release create v3.2 deutsch-3.2.apk --title "Deutsch 3.2 - A1 bis C2" --notes "Sechs Niveaus A1-C2 mit allen Saetzen, Woertern und Buchstabieren. Alle Aufnahmen mit der Stimme Yunus in 48k. Zertifikat mit gepraegtem Goldsiegel und goldenem Rahmen, Abschlusssatz fett, kleinere Zeile etwas groesser und klarer. Package com.mekky.deutsch, versionCode 8, versionName 3.2."
