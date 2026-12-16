@@ -1,0 +1,23 @@
+name: release33
+on:
+  push:
+    paths:
+      - '.github/workflows/10-rel33.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          cat apk6/p33-0 apk6/p33-1 apk6/p33-2 apk6/p33-3 > deutsch-3.3.apk
+          ls -l deutsch-3.3.apk
+          echo "b56aa3fb6381bc8ef319bc784ac4233f  deutsch-3.3.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v3.3 --yes --cleanup-tag || true
+          gh release create v3.3 deutsch-3.3.apk --title "Deutsch 3.3 - A1 bis C2" --notes "Neue deutsche Stimme (de-DE-ChristophNeural, Standarddeutsch), ruhigeres Tempo, Geschwindigkeit 0.5x/0.75x/1x/1.25x im App waehlbar. Alle 9148 Aufnahmen neu, 32 kbps. Zertifikat mit goldenem Rahmen. Package com.mekky.deutsch, versionCode 9, versionName 3.3."
