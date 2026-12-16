@@ -1,0 +1,26 @@
+# Template: copy to .github/workflows/<n>-rel<ver>.yml and edit the marked lines.
+# Pushing the file IS the trigger (the path filter watches itself).
+name: releaseVER                      # e.g. release34
+on:
+  push:
+    paths:
+      - '.github/workflows/N-relVER.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: |
+          # APKN/pNN-0 ... APKN/pNN-3 are the <=23 MB parts uploaded through the web UI
+          cat apkN/pNN-0 apkN/pNN-1 apkN/pNN-2 apkN/pNN-3 > deutsch-VER.apk
+          ls -l deutsch-VER.apk
+          echo "MD5_OF_LOCAL_BUILD  deutsch-VER.apk" | md5sum -c -
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete vVER --yes --cleanup-tag || true
+          gh release create vVER deutsch-VER.apk --title "Deutsch VER - A1 bis C2" --notes "Kurzbeschreibung. Package com.mekky.deutsch, versionCode N, versionName VER."
