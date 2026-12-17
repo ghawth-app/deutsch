@@ -1,0 +1,25 @@
+name: site38
+on:
+  push:
+    paths:
+      - '.github/workflows/18-site38.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy new site
+        run: |
+          ls -l site38/index.html
+          cp site38/index.html index.html
+          ls -l index.html
+          grep -c "word-results" index.html
+      - name: Commit and push
+        run: |
+          git config user.name "site-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "Site 3.8: Woerterbuch-Suche wie ein Woerterbuch + geprueften Aussprache-Regeln" || echo "nothing to commit"
+          git push
